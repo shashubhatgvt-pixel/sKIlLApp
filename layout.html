@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SkillSwap - Trade Skills{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <i class="fas fa-exchange-alt"></i>
+                <span>SkillSwap</span>
+            </a>
+            
+            <div class="nav-links">
+                {% if request.endpoint != 'index' %}
+                <a href="/dashboard" class="nav-link">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="/dashboard#requests" class="nav-link">
+                    <i class="fas fa-list"></i> Requests
+                </a>
+                <a href="/dashboard#leaderboard" class="nav-link">
+                    <i class="fas fa-trophy"></i> Leaderboard
+                </a>
+                {% endif %}
+                <div class="nav-user" id="navUser">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3><i class="fas fa-exchange-alt"></i> SkillSwap</h3>
+                <p>Trade skills, earn credits, build community.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/dashboard#create">Create Request</a>
+                <a href="/dashboard#requests">Browse Requests</a>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <a href="#" onclick="showAlert('info', 'Help center coming soon!')">Help Center</a>
+                <a href="#" onclick="showAlert('info', 'SkillSwap v2.2 - Location Enabled')">About</a>
+                <a href="#" onclick="showAlert('info', 'Contact: support@skillswap.com')">Contact</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 SkillSwap. All rights reserved.</p>
+            <p class="server-status" id="serverStatus">
+                <i class="fas fa-circle"></i> Checking connection...
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/static/js/app.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,168 @@
+{% extends "layout.html" %}
+
+{% block title %}SkillSwap - Login{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <!-- Logo -->
+        <div class="auth-header">
+            <div class="auth-logo">
+                <i class="fas fa-exchange-alt"></i>
+                <h1>SkillSwap</h1>
+            </div>
+            <p class="auth-tagline">Trade skills, earn credits, build community</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+            <button class="auth-tab active" data-tab="login">Login</button>
+            <button class="auth-tab" data-tab="register">Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <div class="auth-form active" id="loginForm">
+            <div class="form-group">
+                <label for="loginEmail">
+                    <i class="fas fa-envelope"></i> Email
+                </label>
+                <input type="email" id="loginEmail" placeholder="you@example.com" 
+                       value="aditya@example.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="loginPassword">
+                    <i class="fas fa-lock"></i> Password
+                </label>
+                <div style="position: relative;">
+                    <input type="password" id="loginPassword" placeholder="Your password"
+                           value="password123">
+                    <button type="button" class="password-toggle" id="toggleLoginPassword" 
+                            style="position: absolute; right: 12px; top: 12px; background: none; border: none; color: #64748b;">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn btn-primary btn-block" onclick="login()" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </div>
+            
+            <!-- Location Display -->
+            <div class="location-display" id="locationDisplay" style="display: none;">
+                <div style="display: flex; align-items: center;">
+                    <i class="fas fa-map-marker-alt location-icon"></i>
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.9rem;">Your Location</div>
+                        <div id="locationText" style="font-size: 0.85rem;">Detecting...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Demo Users -->
+            <div class="demo-users">
+                <h4><i class="fas fa-user-circle"></i> Demo Accounts</h4>
+                <div class="demo-user">
+                    <div>
+                        <strong>aditya@example.com</strong>
+                        <div style="font-size: 0.9rem; color: #64748b;">Password: password123</div>
+                    </div>
+                    <button onclick="fillDemo(1)" class="btn-demo">
+                        <i class="fas fa-user-check"></i> Use
+                    </button>
+                </div>
+                <div class="demo-user">
+                    <div>
+                        <strong>test@example.com</strong>
+                        <div style="font-size: 0.9rem; color: #64748b;">Password: test123</div>
+                    </div>
+                    <button onclick="fillDemo(2)" class="btn-demo">
+                        <i class="fas fa-user-check"></i> Use
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <div class="auth-form" id="registerForm">
+            <div class="form-group">
+                <label for="regName">
+                    <i class="fas fa-user"></i> Full Name
+                </label>
+                <input type="text" id="regName" placeholder="John Doe">
+            </div>
+            
+            <div class="form-group">
+                <label for="regEmail">
+                    <i class="fas fa-envelope"></i> Email
+                </label>
+                <input type="email" id="regEmail" placeholder="you@example.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="regPassword">
+                    <i class="fas fa-lock"></i> Password
+                </label>
+                <div style="position: relative;">
+                    <input type="password" id="regPassword" placeholder="Min. 6 characters">
+                    <button type="button" class="password-toggle" id="toggleRegPassword"
+                            style="position: absolute; right: 12px; top: 12px; background: none; border: none; color: #64748b;">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="regConfirmPassword">
+                    <i class="fas fa-lock"></i> Confirm Password
+                </label>
+                <input type="password" id="regConfirmPassword" placeholder="Confirm password">
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn btn-success btn-block" onclick="register()" id="registerBtn">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+            </div>
+            
+            <!-- Registration Benefits -->
+            <div class="demo-users" style="background: #f0fdf4; border-left-color: #10b981;">
+                <h4><i class="fas fa-gift"></i> New User Bonus!</h4>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    <li style="padding: 8px 0; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                        <span>3 Free Starting Credits</span>
+                    </li>
+                    <li style="padding: 8px 0; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                        <span>Create Your First Request</span>
+                    </li>
+                    <li style="padding: 8px 0; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                        <span>Join Our Community</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Server Info -->
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 10px; color: #64748b;">
+                    <i class="fas fa-server"></i>
+                    <span id="currentServer">Checking server...</span>
+                </div>
+                <button class="btn btn-sm btn-outline" onclick="testConnection()">
+                    <i class="fas fa-sync"></i> Test Connection
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Location detection is handled in app.js
+</script>
+{% endblock %}

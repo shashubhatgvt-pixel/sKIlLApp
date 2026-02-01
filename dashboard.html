@@ -1,0 +1,1468 @@
+{% extends "layout.html" %}
+
+{% block title %}SkillSwap - Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard {
+        padding: 30px 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    
+    .user-welcome {
+        flex: 1;
+        min-width: 300px;
+    }
+    
+    .user-welcome h1 {
+        margin-bottom: 8px;
+        color: #1e293b;
+    }
+    
+    .user-welcome p {
+        color: #64748b;
+        font-size: 1.1rem;
+    }
+    
+    .user-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+        margin-top: 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        transition: transform 0.2s;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.15);
+    }
+    
+    .stat-icon {
+        font-size: 2.5rem;
+        margin-bottom: 16px;
+        opacity: 0.9;
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 8px;
+        line-height: 1;
+    }
+    
+    .stat-label {
+        color: #64748b;
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+    
+    .quick-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    
+    .dashboard-sections {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 30px;
+        margin-top: 40px;
+    }
+    
+    .section-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e2e8f0;
+    }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .section-header h2 {
+        margin-bottom: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #1e293b;
+    }
+    
+    .section-header h2 i {
+        color: #667eea;
+    }
+    
+    .create-request-form {
+        margin-top: 20px;
+    }
+    
+    .create-request-form input,
+    .create-request-form textarea,
+    .create-request-form select {
+        width: 100%;
+        padding: 14px 16px;
+        margin-bottom: 20px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-family: 'Inter', sans-serif;
+        transition: all 0.2s;
+    }
+    
+    .create-request-form input:focus,
+    .create-request-form textarea:focus,
+    .create-request-form select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .create-request-form textarea {
+        height: 120px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+    
+    .request-filters {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+    
+    .request-filters select {
+        min-width: 180px;
+        padding: 10px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        background: white;
+        cursor: pointer;
+    }
+    
+    .request-list {
+        max-height: 600px;
+        overflow-y: auto;
+        padding-right: 10px;
+    }
+    
+    .request-list::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .request-list::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+    
+    .request-list::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+    
+    .request-item {
+        background: #f8fafc;
+        padding: 24px;
+        margin-bottom: 20px;
+        border-radius: 12px;
+        border-left: 4px solid #667eea;
+        transition: all 0.2s;
+        position: relative;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .request-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .request-item.completed {
+        border-left-color: #10b981;
+        background: #f0fdf4;
+    }
+    
+    .request-item.cancelled {
+        border-left-color: #f59e0b;
+        background: #fef3c7;
+    }
+    
+    .request-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+        gap: 16px;
+    }
+    
+    .request-title {
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: #1e293b;
+        flex: 1;
+        line-height: 1.4;
+    }
+    
+    .request-status {
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        white-space: nowrap;
+        text-transform: uppercase;
+    }
+    
+    .status-open {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .status-completed {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .status-cancelled {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .request-description {
+        color: #64748b;
+        margin-bottom: 20px;
+        line-height: 1.6;
+        font-size: 1rem;
+    }
+    
+    .request-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .request-meta > div {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+    
+    .request-meta i {
+        color: #667eea;
+        font-size: 0.9rem;
+    }
+    
+    .location-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        background: #e8f4fd;
+        border-radius: 20px;
+        color: #0ea5e9;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: 1px solid #bae6fd;
+    }
+    
+    .location-badge i {
+        color: #0ea5e9;
+    }
+    
+    .request-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .leaderboard-list {
+        max-height: 500px;
+        overflow-y: auto;
+        padding-right: 10px;
+    }
+    
+    .leaderboard-item {
+        display: flex;
+        align-items: center;
+        padding: 20px;
+        margin-bottom: 16px;
+        background: #f8fafc;
+        border-radius: 12px;
+        transition: all 0.2s;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .leaderboard-item:hover {
+        transform: translateX(4px);
+        background: #f1f5f9;
+    }
+    
+    .leaderboard-item.current-user {
+        border: 2px solid #667eea;
+        background: #e0e7ff;
+    }
+    
+    .rank {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #667eea;
+        color: white;
+        border-radius: 50%;
+        font-weight: 800;
+        font-size: 1.1rem;
+        margin-right: 20px;
+        flex-shrink: 0;
+    }
+    
+    .rank-1 {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    }
+    
+    .rank-2 {
+        background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+    }
+    
+    .rank-3 {
+        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    }
+    
+    .leaderboard-user {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .leaderboard-user > div:first-child {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 4px;
+    }
+    
+    .leaderboard-user > div:last-child {
+        font-size: 0.85rem;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .leaderboard-stats {
+        display: flex;
+        gap: 24px;
+    }
+    
+    .leaderboard-stat {
+        text-align: center;
+        min-width: 70px;
+    }
+    
+    .stat-number {
+        font-weight: 800;
+        font-size: 1.3rem;
+        color: #1e293b;
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+    
+    .stat-label-small {
+        font-size: 0.85rem;
+        color: #64748b;
+        font-weight: 500;
+    }
+    
+    .refresh-btn {
+        background: #64748b;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: background 0.2s;
+    }
+    
+    .refresh-btn:hover {
+        background: #475569;
+    }
+    
+    .refresh-btn i {
+        font-size: 0.9rem;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #64748b;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.3;
+    }
+    
+    .empty-state h3 {
+        color: #475569;
+        margin-bottom: 12px;
+    }
+    
+    .section-footer {
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+        text-align: center;
+    }
+    
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        animation: fadeIn 0.3s;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .modal-content {
+        background: white;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        margin: 60px auto;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        animation: slideUp 0.3s;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .modal-header {
+        padding: 24px;
+        border-bottom: 2px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .modal-header h3 {
+        margin-bottom: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #64748b;
+        transition: color 0.2s;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+    }
+    
+    .modal-close:hover {
+        color: #1e293b;
+        background: #f1f5f9;
+    }
+    
+    .modal-body {
+        padding: 24px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .dashboard-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .quick-actions {
+            justify-content: center;
+        }
+        
+        .dashboard-sections {
+            grid-template-columns: 1fr;
+        }
+        
+        .user-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .request-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .request-meta {
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .request-actions {
+            flex-direction: column;
+        }
+        
+        .request-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .leaderboard-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 20px;
+        }
+        
+        .leaderboard-stats {
+            width: 100%;
+            justify-content: space-around;
+        }
+        
+        .request-filters {
+            flex-direction: column;
+        }
+        
+        .request-filters select {
+            width: 100%;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .user-stats {
+            grid-template-columns: 1fr;
+        }
+        
+        .stat-card {
+            padding: 20px;
+        }
+        
+        .section-card {
+            padding: 24px 20px;
+        }
+        
+        .request-item {
+            padding: 20px;
+        }
+        
+        .modal-content {
+            width: 95%;
+            margin: 30px auto;
+        }
+    }
+    
+    /* Loading animation */
+    .loading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+    }
+    
+    .loading i {
+        font-size: 2rem;
+        color: #667eea;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    /* User location info */
+    .user-location-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 15px;
+        padding: 12px;
+        background: #e8f4fd;
+        border-radius: 8px;
+        border-left: 4px solid #0ea5e9;
+    }
+    
+    .user-location-info i {
+        color: #0ea5e9;
+        font-size: 1.2rem;
+    }
+    
+    .user-location-info span {
+        font-size: 0.95rem;
+        color: #1e293b;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- User Welcome Section -->
+    <div class="dashboard-header" id="userWelcomeSection">
+        <div class="user-welcome">
+            <h1>Welcome back, <span id="userName">User</span>! 👋</h1>
+            <p>Ready to trade some skills?</p>
+            
+            <!-- User Location Info -->
+            <div class="user-location-info" id="userLocationInfo" style="display: none;">
+                <i class="fas fa-map-marker-alt"></i>
+                <span id="currentUserLocation">Detecting your location...</span>
+            </div>
+            
+            <div class="user-stats">
+                <div class="stat-card">
+                    <div class="stat-icon" style="color: #667eea;">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="stat-value" id="userCredits">0</div>
+                    <div class="stat-label">Credits Available</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="color: #10b981;">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <div class="stat-value" id="helpsGiven">0</div>
+                    <div class="stat-label">Helps Given</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="color: #0ea5e9;">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <div class="stat-value" id="helpsReceived">0</div>
+                    <div class="stat-label">Helps Received</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="color: #f59e0b;">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-value" id="userScore">0</div>
+                    <div class="stat-label">Community Score</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="quick-actions">
+            <button class="btn btn-primary" onclick="showCreateRequestModal()">
+                <i class="fas fa-plus-circle"></i> Create New Request
+            </button>
+            <button class="btn btn-outline" onclick="refreshAll()">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Dashboard Sections -->
+    <div class="dashboard-sections">
+        <!-- Create Request Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2><i class="fas fa-plus-circle"></i> Create Help Request</h2>
+                <small style="color: #64748b; font-weight: 500;">Costs 1 credit</small>
+            </div>
+            
+            <div class="create-request-form">
+                <input type="text" id="requestTitle" placeholder="What do you need help with?">
+                <textarea id="requestDescription" placeholder="Describe what you need in detail..."></textarea>
+                
+                <select id="requestCategory">
+                    <option value="">Select a category</option>
+                    <option value="Programming">💻 Programming</option>
+                    <option value="Design">🎨 Design</option>
+                    <option value="Writing">✍️ Writing</option>
+                    <option value="Tutoring">📚 Tutoring</option>
+                    <option value="Music">🎵 Music</option>
+                    <option value="Fitness">💪 Fitness</option>
+                    <option value="Cooking">🍳 Cooking</option>
+                    <option value="Repair">🔧 Repair</option>
+                    <option value="Other">🔮 Other</option>
+                </select>
+                
+                <div id="createRequestAlert"></div>
+                
+                <button class="btn btn-primary btn-block" onclick="createRequest()" id="createRequestBtn">
+                    <i class="fas fa-paper-plane"></i> Create Request (1 Credit)
+                </button>
+                
+                <div style="margin-top: 15px; font-size: 0.9rem; color: #64748b; text-align: center;">
+                    <i class="fas fa-info-circle"></i> Your location will be automatically added to the request
+                </div>
+            </div>
+        </div>
+
+        <!-- Requests List Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2><i class="fas fa-list"></i> Available Requests</h2>
+                <button class="refresh-btn" onclick="loadRequests()">
+                    <i class="fas fa-sync"></i> Refresh
+                </button>
+            </div>
+            
+            <div class="request-filters">
+                <select id="requestFilter" onchange="loadRequests()">
+                    <option value="all">All Requests</option>
+                    <option value="open">Open Only</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+                
+                <select id="categoryFilter" onchange="loadRequests()">
+                    <option value="all">All Categories</option>
+                    <option value="Programming">Programming</option>
+                    <option value="Design">Design</option>
+                    <option value="Writing">Writing</option>
+                    <option value="Tutoring">Tutoring</option>
+                    <option value="Music">Music</option>
+                    <option value="Fitness">Fitness</option>
+                    <option value="Cooking">Cooking</option>
+                </select>
+            </div>
+            
+            <div class="request-list" id="requestsList">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2><i class="fas fa-trophy"></i> Community Leaderboard</h2>
+                <button class="refresh-btn" onclick="loadLeaderboard()">
+                    <i class="fas fa-sync"></i> Refresh
+                </button>
+            </div>
+            
+            <div class="leaderboard-list" id="leaderboardList">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Requests Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2><i class="fas fa-user-circle"></i> My Requests</h2>
+                <span style="color: #667eea; font-weight: 600;" id="myRequestsCount">0 requests</span>
+            </div>
+            
+            <div id="myRequestsList">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </div>
+            
+            <div class="section-footer">
+                <button class="btn btn-sm btn-outline" onclick="loadMyRequests()">
+                    <i class="fas fa-redo"></i> Refresh My Requests
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Request Modal -->
+<div class="modal" id="createRequestModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-plus-circle"></i> Create New Request</h3>
+            <button class="modal-close" onclick="closeCreateRequestModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="create-request-form">
+                <input type="text" id="modalRequestTitle" placeholder="What do you need help with?">
+                <textarea id="modalRequestDescription" placeholder="Describe what you need in detail..."></textarea>
+                
+                <select id="modalRequestCategory">
+                    <option value="">Select a category</option>
+                    <option value="Programming">💻 Programming</option>
+                    <option value="Design">🎨 Design</option>
+                    <option value="Writing">✍️ Writing</option>
+                    <option value="Tutoring">📚 Tutoring</option>
+                    <option value="Music">🎵 Music</option>
+                    <option value="Fitness">💪 Fitness</option>
+                    <option value="Cooking">🍳 Cooking</option>
+                </select>
+                
+                <div style="background: #e8f4fd; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <i class="fas fa-map-marker-alt" style="color: #0ea5e9;"></i>
+                        <div style="font-weight: 600; color: #1e293b;">Your Location</div>
+                    </div>
+                    <div id="modalLocationInfo" style="color: #475569; font-size: 0.95rem;">
+                        Loading your location...
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary btn-block" onclick="createRequestFromModal()" id="modalCreateRequestBtn">
+                    <i class="fas fa-paper-plane"></i> Create Request (1 Credit)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Current user data
+    let currentUser = null;
+    
+    // Initialize dashboard
+    async function initializeDashboard() {
+        try {
+            await loadUserData();
+            await loadRequests();
+            await loadLeaderboard();
+            await loadMyRequests();
+            
+            // Show user location
+            updateUserLocationDisplay();
+            
+            // Start auto-refresh
+            setInterval(loadRequests, 30000); // Every 30 seconds
+            setInterval(loadLeaderboard, 60000); // Every 60 seconds
+            
+        } catch (error) {
+            console.error('Dashboard initialization failed:', error);
+            showAlert('error', 'Failed to load dashboard. Please refresh the page.');
+        }
+    }
+    
+    // Load user data
+    async function loadUserData() {
+        try {
+            const result = await apiRequest('/api/auth/me');
+            
+            if (result.ok) {
+                currentUser = result.data;
+                
+                // Update UI
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userCredits').textContent = currentUser.credits;
+                document.getElementById('helpsGiven').textContent = currentUser.helpsGiven;
+                document.getElementById('helpsReceived').textContent = currentUser.helpsReceived;
+                document.getElementById('userScore').textContent = 
+                    (currentUser.helpsGiven * 2 + currentUser.helpsReceived);
+                
+                // Update nav user
+                updateNavUser(currentUser);
+                
+                return true;
+            } else if (result.data.error === 'Session expired') {
+                localStorage.removeItem('skillswap_token');
+                window.location.href = '/';
+            }
+        } catch (error) {
+            console.error('Failed to load user data:', error);
+        }
+        return false;
+    }
+    
+    // Update user location display
+    function updateUserLocationDisplay() {
+        if (currentUser && currentUser.location) {
+            const locationInfo = document.getElementById('userLocationInfo');
+            const locationText = document.getElementById('currentUserLocation');
+            
+            if (locationInfo && locationText) {
+                const city = currentUser.location.city || 'Unknown';
+                const landmark = currentUser.location.landmark || 'Area';
+                locationText.textContent = `${city}, ${landmark}`;
+                locationInfo.style.display = 'flex';
+            }
+        }
+    }
+    
+    // Load requests
+    async function loadRequests() {
+        const statusFilter = document.getElementById('requestFilter').value;
+        const categoryFilter = document.getElementById('categoryFilter').value;
+        
+        let url = '/api/requests?';
+        if (statusFilter !== 'all') url += `status=${statusFilter}&`;
+        if (categoryFilter !== 'all') url += `category=${categoryFilter}`;
+        
+        try {
+            const result = await apiRequest(url);
+            const container = document.getElementById('requestsList');
+            
+            if (!container) return;
+            
+            if (!result.ok || !result.data || result.data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No requests found</h3>
+                        <p>Be the first to create a request!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            result.data.forEach(request => {
+                const isOwnRequest = currentUser && request.user_id === currentUser.id;
+                const statusClass = `status-${request.status}`;
+                const statusText = request.status.toUpperCase();
+                
+                // Location display with fallback
+                let locationHTML = '';
+                if (request.user_location) {
+                    const city = request.user_location.city || 'Unknown';
+                    const landmark = request.user_location.landmark || 'Area';
+                    locationHTML = `
+                        <div class="location-badge">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${city}, ${landmark}
+                        </div>
+                    `;
+                }
+                
+                html += `
+                    <div class="request-item ${request.status === 'completed' ? 'completed' : request.status === 'cancelled' ? 'cancelled' : ''}" 
+                         data-request-id="${request.id}">
+                        <div class="request-header">
+                            <div class="request-title">${escapeHtml(request.title)}</div>
+                            <span class="request-status ${statusClass}">${statusText}</span>
+                        </div>
+                        
+                        <div class="request-description">${escapeHtml(request.description) || 'No description provided.'}</div>
+                        
+                        <div class="request-meta">
+                            <div><i class="fas fa-user"></i> ${escapeHtml(request.user_name)}</div>
+                            <div><i class="fas fa-tag"></i> ${escapeHtml(request.category)}</div>
+                            <div><i class="fas fa-clock"></i> ${formatTime(request.created_at)}</div>
+                            ${locationHTML}
+                        </div>
+                        
+                        ${request.status === 'open' && !isOwnRequest ? `
+                            <div class="request-actions">
+                                <button class="btn btn-success btn-sm" onclick="completeRequest(${request.id})">
+                                    <i class="fas fa-check"></i> Complete (+1 Credit)
+                                </button>
+                                <button class="btn btn-outline btn-sm" onclick="viewRequestDetails(${request.id})">
+                                    <i class="fas fa-eye"></i> Details
+                                </button>
+                            </div>
+                        ` : ''}
+                        
+                        ${isOwnRequest && request.status === 'open' ? `
+                            <div class="request-actions">
+                                <button class="btn btn-warning btn-sm" onclick="cancelRequest(${request.id})">
+                                    <i class="fas fa-times"></i> Cancel (Refund)
+                                </button>
+                            </div>
+                        ` : ''}
+                        
+                        ${request.status === 'completed' && request.completed_by === currentUser?.id ? `
+                            <div class="request-actions">
+                                <button class="btn btn-sm" style="background: #10b981; color: white;" disabled>
+                                    <i class="fas fa-check-circle"></i> You completed this
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Failed to load requests:', error);
+            const container = document.getElementById('requestsList');
+            if (container) {
+                container.innerHTML = `
+                    <div class="alert alert-error">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Failed to load requests. Please try again.
+                    </div>
+                `;
+            }
+        }
+    }
+    
+    // Create new request
+    async function createRequest() {
+        const title = document.getElementById('requestTitle').value.trim();
+        const description = document.getElementById('requestDescription').value.trim();
+        const category = document.getElementById('requestCategory').value;
+        const btn = document.getElementById('createRequestBtn');
+        
+        if (!title) {
+            showAlert('error', 'Please enter a title for your request.');
+            return;
+        }
+        
+        if (!category) {
+            showAlert('error', 'Please select a category.');
+            return;
+        }
+        
+        if (!currentUser || currentUser.credits < 1) {
+            showAlert('error', 'You need at least 1 credit to create a request.');
+            return;
+        }
+        
+        // Disable button
+        if (btn) {
+            btn.disabled = true;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+            
+            try {
+                const result = await apiRequest('/api/requests', {
+                    method: 'POST',
+                    body: JSON.stringify({ title, description, category })
+                });
+                
+                if (result.ok) {
+                    showAlert('success', result.data.message);
+                    
+                    // Clear form
+                    document.getElementById('requestTitle').value = '';
+                    document.getElementById('requestDescription').value = '';
+                    document.getElementById('requestCategory').selectedIndex = 0;
+                    
+                    // Update user credits
+                    if (result.data.remaining_credits !== undefined) {
+                        currentUser.credits = result.data.remaining_credits;
+                        document.getElementById('userCredits').textContent = result.data.remaining_credits;
+                    }
+                    
+                    // Refresh requests list
+                    setTimeout(() => {
+                        loadRequests();
+                        loadMyRequests();
+                    }, 1000);
+                    
+                } else {
+                    showAlert('error', result.data.error || 'Failed to create request');
+                }
+                
+            } catch (error) {
+                console.error('Create request error:', error);
+                showAlert('error', 'Failed to create request. Please try again.');
+            } finally {
+                // Re-enable button
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+    }
+    
+    // Create request from modal
+    async function createRequestFromModal() {
+        const title = document.getElementById('modalRequestTitle').value.trim();
+        const description = document.getElementById('modalRequestDescription').value.trim();
+        const category = document.getElementById('modalRequestCategory').value;
+        const btn = document.getElementById('modalCreateRequestBtn');
+        
+        if (!title) {
+            showAlert('error', 'Please enter a title for your request.');
+            return;
+        }
+        
+        if (!category) {
+            showAlert('error', 'Please select a category.');
+            return;
+        }
+        
+        if (!currentUser || currentUser.credits < 1) {
+            showAlert('error', 'You need at least 1 credit to create a request.');
+            closeCreateRequestModal();
+            return;
+        }
+        
+        // Disable button
+        if (btn) {
+            btn.disabled = true;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+            
+            try {
+                const result = await apiRequest('/api/requests', {
+                    method: 'POST',
+                    body: JSON.stringify({ title, description, category })
+                });
+                
+                if (result.ok) {
+                    showAlert('success', result.data.message);
+                    closeCreateRequestModal();
+                    
+                    // Clear modal form
+                    document.getElementById('modalRequestTitle').value = '';
+                    document.getElementById('modalRequestDescription').value = '';
+                    document.getElementById('modalRequestCategory').selectedIndex = 0;
+                    
+                    // Update user credits
+                    if (result.data.remaining_credits !== undefined) {
+                        currentUser.credits = result.data.remaining_credits;
+                        document.getElementById('userCredits').textContent = result.data.remaining_credits;
+                    }
+                    
+                    // Refresh requests list
+                    setTimeout(() => {
+                        loadRequests();
+                        loadMyRequests();
+                    }, 1000);
+                    
+                } else {
+                    showAlert('error', result.data.error || 'Failed to create request');
+                }
+                
+            } catch (error) {
+                console.error('Create request error:', error);
+                showAlert('error', 'Failed to create request. Please try again.');
+            } finally {
+                // Re-enable button
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+    }
+    
+    // Complete a request
+    async function completeRequest(requestId) {
+        if (!confirm('Complete this request and earn 1 credit?')) return;
+        
+        try {
+            const result = await apiRequest(`/api/requests/${requestId}/complete`, {
+                method: 'POST'
+            });
+            
+            if (result.ok) {
+                showAlert('success', result.data.message);
+                
+                // Update user credits
+                if (currentUser) {
+                    currentUser.credits = result.data.credits;
+                    currentUser.helpsGiven += 1;
+                    document.getElementById('userCredits').textContent = result.data.credits;
+                    document.getElementById('helpsGiven').textContent = currentUser.helpsGiven;
+                    document.getElementById('userScore').textContent = 
+                        (currentUser.helpsGiven * 2 + currentUser.helpsReceived);
+                }
+                
+                // Refresh requests
+                setTimeout(() => {
+                    loadRequests();
+                    loadLeaderboard();
+                }, 500);
+                
+            } else {
+                showAlert('error', result.data.error || 'Failed to complete request');
+            }
+            
+        } catch (error) {
+            console.error('Complete request error:', error);
+            showAlert('error', 'Failed to complete request.');
+        }
+    }
+    
+    // Cancel a request
+    async function cancelRequest(requestId) {
+        if (!confirm('Cancel this request? You will get your 1 credit back.')) return;
+        
+        try {
+            const result = await apiRequest(`/api/requests/${requestId}/cancel`, {
+                method: 'POST'
+            });
+            
+            if (result.ok) {
+                showAlert('success', result.data.message);
+                
+                // Update user credits
+                if (currentUser) {
+                    currentUser.credits += 1;
+                    currentUser.helpsReceived = Math.max(0, currentUser.helpsReceived - 1);
+                    document.getElementById('userCredits').textContent = currentUser.credits;
+                    document.getElementById('helpsReceived').textContent = currentUser.helpsReceived;
+                    document.getElementById('userScore').textContent = 
+                        (currentUser.helpsGiven * 2 + currentUser.helpsReceived);
+                }
+                
+                // Refresh requests
+                setTimeout(() => {
+                    loadRequests();
+                    loadMyRequests();
+                }, 500);
+                
+            } else {
+                showAlert('error', result.data.error || 'Failed to cancel request');
+            }
+            
+        } catch (error) {
+            console.error('Cancel request error:', error);
+            showAlert('error', 'Failed to cancel request.');
+        }
+    }
+    
+    // Load leaderboard
+    async function loadLeaderboard() {
+        try {
+            const result = await apiRequest('/api/users');
+            const container = document.getElementById('leaderboardList');
+            
+            if (!container || !result.ok) return;
+            
+            if (!result.data || result.data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <h3>No users yet</h3>
+                        <p>Be the first to join!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            result.data.forEach((user, index) => {
+                const isCurrentUser = currentUser && user.id === currentUser.id;
+                const rankClass = `rank rank-${index + 1}`;
+                
+                html += `
+                    <div class="leaderboard-item ${isCurrentUser ? 'current-user' : ''}">
+                        <div class="${rankClass}">${index + 1}</div>
+                        <div class="leaderboard-user">
+                            <div>${escapeHtml(user.name)}</div>
+                            <div>
+                                <i class="fas fa-map-marker-alt"></i>
+                                ${user.location || 'Unknown'}
+                            </div>
+                        </div>
+                        <div class="leaderboard-stats">
+                            <div class="leaderboard-stat">
+                                <div class="stat-number">${user.credits}</div>
+                                <div class="stat-label-small">Credits</div>
+                            </div>
+                            <div class="leaderboard-stat">
+                                <div class="stat-number">${user.helpsGiven}</div>
+                                <div class="stat-label-small">Given</div>
+                            </div>
+                            <div class="leaderboard-stat">
+                                <div class="stat-number">${user.helpsReceived}</div>
+                                <div class="stat-label-small">Received</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Failed to load leaderboard:', error);
+        }
+    }
+    
+    // Load my requests
+    async function loadMyRequests() {
+        if (!currentUser) return;
+        
+        try {
+            const result = await apiRequest('/api/requests');
+            const container = document.getElementById('myRequestsList');
+            const countElement = document.getElementById('myRequestsCount');
+            
+            if (!container || !result.ok) return;
+            
+            const myRequests = result.data.filter(req => req.user_id === currentUser.id);
+            
+            if (countElement) {
+                countElement.textContent = `${myRequests.length} request${myRequests.length !== 1 ? 's' : ''}`;
+            }
+            
+            if (myRequests.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="padding: 30px 20px;">
+                        <i class="fas fa-inbox" style="font-size: 2.5rem;"></i>
+                        <p style="color: #64748b; margin-top: 10px;">You haven't created any requests yet.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<div style="display: grid; gap: 12px;">';
+            myRequests.slice(0, 4).forEach(req => {
+                const statusColor = req.status === 'open' ? '#10b981' : 
+                                   req.status === 'completed' ? '#3b82f6' : '#f59e0b';
+                const statusIcon = req.status === 'open' ? 'fa-clock' : 
+                                  req.status === 'completed' ? 'fa-check-circle' : 'fa-times-circle';
+                
+                // Location info
+                let locationInfo = '';
+                if (req.user_location) {
+                    const city = req.user_location.city || 'Unknown';
+                    locationInfo = `<div style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">
+                        <i class="fas fa-map-marker-alt" style="margin-right: 4px;"></i>
+                        ${city}
+                    </div>`;
+                }
+                
+                html += `
+                    <div style="padding: 16px; background: #f8fafc; border-radius: 8px; border-left: 4px solid ${statusColor};">
+                        <div style="font-weight: 600; margin-bottom: 6px; color: #1e293b;">${escapeHtml(req.title)}</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="font-size: 0.9rem; color: ${statusColor}; font-weight: 600;">
+                                <i class="fas ${statusIcon}" style="margin-right: 4px;"></i>
+                                ${req.status.toUpperCase()}
+                            </span>
+                            <span style="font-size: 0.85rem; color: #64748b;">
+                                ${formatTime(req.created_at)}
+                            </span>
+                        </div>
+                        ${locationInfo}
+                    </div>
+                `;
+            });
+            
+            if (myRequests.length > 4) {
+                html += `<p style="color: #64748b; font-size: 0.9rem; text-align: center; margin-top: 10px;">
+                    <i class="fas fa-ellipsis-h"></i> and ${myRequests.length - 4} more requests
+                </p>`;
+            }
+            
+            html += '</div>';
+            container.innerHTML = html;
+            
+        } catch (error) {
+            console.error('Failed to load my requests:', error);
+        }
+    }
+    
+    // Utility functions
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function showCreateRequestModal() {
+        const modal = document.getElementById('createRequestModal');
+        if (!modal) return;
+        
+        // Get current location for modal
+        updateModalLocation();
+        
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeCreateRequestModal() {
+        const modal = document.getElementById('createRequestModal');
+        if (!modal) return;
+        
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    async function updateModalLocation() {
+        const locationInfo = document.getElementById('modalLocationInfo');
+        if (!locationInfo) return;
+        
+        try {
+            const result = await apiRequest('/api/location/current');
+            if (result.ok && result.data.location) {
+                const loc = result.data.location;
+                locationInfo.innerHTML = `
+                    <div><strong>City:</strong> ${loc.city || 'Unknown'}</div>
+                    <div><strong>Area:</strong> ${loc.landmark || 'Not specified'}</div>
+                    <div><strong>Region:</strong> ${loc.region || 'Unknown'}</div>
+                `;
+            } else {
+                locationInfo.textContent = 'Unable to detect location. Using default.';
+            }
+        } catch (error) {
+            locationInfo.textContent = 'Location detection failed. Using approximate location.';
+        }
+    }
+    
+    function refreshAll() {
+        loadUserData();
+        loadRequests();
+        loadLeaderboard();
+        loadMyRequests();
+        showAlert('info', 'Refreshing all data...', 2000);
+    }
+    
+    function viewRequestDetails(requestId) {
+        showAlert('info', `Request #${requestId} details would open here.`);
+        // In a real app, you would open a modal with full request details
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('createRequestModal');
+        if (event.target === modal) {
+            closeCreateRequestModal();
+        }
+    };
+    
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', initializeDashboard);
+</script>
+{% endblock %}
